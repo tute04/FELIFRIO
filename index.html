@@ -157,7 +157,8 @@ function clearPending(){cloudPending=null;sessionStorage.removeItem(PENDING_PREF
 async function commitOperation(type,action,previous){
  if(!navigator.onLine){state=previous;throw Error('No hay conexión: no se guardó ningún cambio.');}
  const opId=currentOperationId;
- const pending={p_operation_id:opId,p_revision:revision,p_action:{type,...action},p_next_state:state};
+ const actionType=type==='editClient'?'client':type;
+  const pending={p_operation_id:opId,p_revision:revision,p_action:{...action,...(actionType==='client'?{modality:action.type,operation:type}:{}),type:actionType},p_next_state:state};
  savePending(pending);
  try{
   const output=await rpc('felifrio_v2_commit',pending);
